@@ -1,0 +1,499 @@
+@import "tailwindcss";
+
+/* Self-hosted so the screen works offline at a venue. */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("@fontsource-variable/archivo/files/archivo-latin-ext-wdth-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2")
+    format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tech Spark navy & electric-cyan theme tokens                               */
+/* -------------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  --color-ink: #041529; /* deep navy background */
+  --color-panel: #08213d; /* match cards */
+  --color-raised: #0e2e52; /* buttons, elevated surfaces */
+  --color-line: #18426e; /* borders and inactive connectors */
+  --color-line-strong: #43bddc; /* decided connectors, emphasis borders */
+  --color-fg: #ffffff; /* pure crisp white text */
+  --color-muted: #9ec2e6; /* labels */
+  --color-dim: #779cc2; /* placeholders, secondary text */
+  --color-spark: #5ad2ee; /* Tech Spark electric cyan accent */
+  --color-loss: #ff4d5e; /* elimination red */
+}
+
+html {
+  background: var(--color-ink);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tech Spark circuit backdrop                                                */
+/* -------------------------------------------------------------------------- */
+
+.tech-bg {
+  background:
+    radial-gradient(ellipse 68% 60% at 50% 48%, rgba(16, 86, 148, 0.45), transparent 72%),
+    radial-gradient(circle at 12% 18%, rgba(90, 210, 238, 0.1), transparent 40%),
+    radial-gradient(circle at 88% 82%, rgba(90, 210, 238, 0.08), transparent 42%),
+    linear-gradient(160deg, #031224 0%, #072649 52%, #04172e 100%);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Bracket                                                                    */
+/* -------------------------------------------------------------------------- */
+
+.bracket {
+  /* Everything scales gently with the viewport so the screen reads the same
+     on a 13" laptop and on a 1080p projector. */
+  --gap: clamp(20px, 2.1vw, 44px);
+  --row-h: clamp(30px, 4.7vh, 48px);
+  --fs-name: clamp(14px, 0.52vw + 0.75vh, 18px);
+  --fs-label: clamp(11px, 0.38vw + 0.55vh, 13.5px);
+
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr))
+    minmax(0, 1.4fr)
+    repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: var(--gap);
+  isolation: isolate;
+}
+
+/* Each match sits centred in an equal-height cell; connectors are drawn from
+   the cell so they always meet at the midpoint between a pair. */
+.cell {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: center;
+}
+
+.cell::before,
+.cell::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border: 0 solid var(--color-line);
+  transition:
+    border-color 280ms ease,
+    filter 280ms ease;
+}
+
+.cell[data-done="true"]::after,
+.cell[data-in="done"]::before {
+  border-color: var(--color-line-strong);
+  filter: drop-shadow(0 0 4px rgba(90, 210, 238, 0.35));
+}
+
+/* Outgoing — left half flows right */
+.cell[data-side="left"][data-link="down"]::after {
+  left: 100%;
+  top: 50%;
+  width: calc(var(--gap) / 2);
+  height: 50%;
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-top-right-radius: 5px;
+}
+.cell[data-side="left"][data-link="up"]::after {
+  left: 100%;
+  bottom: 50%;
+  width: calc(var(--gap) / 2);
+  height: 50%;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+  border-bottom-right-radius: 5px;
+}
+.cell[data-side="left"][data-link="straight"]::after {
+  left: 100%;
+  top: 50%;
+  width: var(--gap);
+  border-top-width: 1px;
+}
+
+/* Outgoing — right half flows left */
+.cell[data-side="right"][data-link="down"]::after {
+  right: 100%;
+  top: 50%;
+  width: calc(var(--gap) / 2);
+  height: 50%;
+  border-top-width: 1px;
+  border-left-width: 1px;
+  border-top-left-radius: 5px;
+}
+.cell[data-side="right"][data-link="up"]::after {
+  right: 100%;
+  bottom: 50%;
+  width: calc(var(--gap) / 2);
+  height: 50%;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-bottom-left-radius: 5px;
+}
+.cell[data-side="right"][data-link="straight"]::after {
+  right: 100%;
+  top: 50%;
+  width: var(--gap);
+  border-top-width: 1px;
+}
+
+/* Incoming stub from the previous round */
+.cell[data-side="left"]:not([data-in="none"])::before {
+  right: 100%;
+  top: 50%;
+  width: calc(var(--gap) / 2);
+  border-top-width: 1px;
+}
+.cell[data-side="right"]:not([data-in="none"])::before {
+  left: 100%;
+  top: 50%;
+  width: calc(var(--gap) / 2);
+  border-top-width: 1px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Advancement & elimination effects                                          */
+/* -------------------------------------------------------------------------- */
+
+@keyframes strike-draw {
+  from {
+    transform: translateY(-50%) scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(-50%) scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes advance-glow {
+  0% {
+    background-color: rgba(90, 210, 238, 0.28);
+    box-shadow: inset 0 0 18px rgba(90, 210, 238, 0.35);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 rgba(90, 210, 238, 0);
+  }
+}
+
+@keyframes advance-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes advance-sweep-rtl {
+  0% {
+    transform: translateX(260%) skewX(18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-120%) skewX(18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes advance-pop {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px) scale(0.96);
+    filter: drop-shadow(0 0 8px rgba(90, 210, 238, 0.7));
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+@keyframes advance-pop-rtl {
+  0% {
+    opacity: 0;
+    transform: translateX(8px) scale(0.96);
+    filter: drop-shadow(0 0 8px rgba(90, 210, 238, 0.7));
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+@keyframes champion-burst {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.86);
+    text-shadow: 0 0 32px rgba(90, 210, 238, 0.95);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.06);
+    text-shadow: 0 0 22px rgba(90, 210, 238, 0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    text-shadow: 0 0 14px rgba(90, 210, 238, 0.35);
+  }
+}
+
+@keyframes win-flash {
+  0% {
+    box-shadow: inset 0 0 22px rgba(90, 210, 238, 0.45);
+    background-color: rgba(90, 210, 238, 0.28);
+  }
+  100% {
+    box-shadow: inset 0 0 0 rgba(90, 210, 238, 0);
+    background-color: rgba(90, 210, 238, 0.1);
+  }
+}
+
+@keyframes podium-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+    box-shadow: 0 0 24px rgba(90, 210, 238, 0.45);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes spark-particle {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot));
+  }
+}
+
+@keyframes trophy-ring {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes winner-hero-in {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.84);
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.03);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes podium-tier-in {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes confetti-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.6);
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin)) scale(1);
+  }
+}
+
+@keyframes halo-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+.animate-strike {
+  transform-origin: left center;
+  animation: strike-draw 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-strike-rtl {
+  transform-origin: right center;
+  animation: strike-draw 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-advance-glow {
+  animation: advance-glow 950ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-advance-sweep {
+  animation: advance-sweep 800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-advance-sweep-rtl {
+  animation: advance-sweep-rtl 800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-advance-pop {
+  animation: advance-pop 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-advance-pop-rtl {
+  animation: advance-pop-rtl 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-champion-burst {
+  animation: champion-burst 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-win-flash {
+  animation: win-flash 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-podium-card {
+  animation: podium-card-in 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-spark-particle {
+  animation: spark-particle 1150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-trophy-ring {
+  animation: trophy-ring 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-overlay-in {
+  animation: overlay-fade-in 320ms ease-out forwards;
+}
+
+.animate-winner-hero {
+  animation: winner-hero-in 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-podium-tier {
+  animation: podium-tier-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-confetti-float {
+  animation: confetti-float var(--dur, 4.2s) linear var(--delay, 0s) infinite;
+}
+
+.animate-halo-pulse {
+  animation: halo-pulse 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-strike,
+  .animate-strike-rtl,
+  .animate-advance-glow,
+  .animate-advance-sweep,
+  .animate-advance-sweep-rtl,
+  .animate-advance-pop,
+  .animate-advance-pop-rtl,
+  .animate-champion-burst,
+  .animate-win-flash,
+  .animate-podium-card,
+  .animate-spark-particle,
+  .animate-trophy-ring,
+  .animate-overlay-in,
+  .animate-winner-hero,
+  .animate-podium-tier,
+  .animate-confetti-float,
+  .animate-halo-pulse {
+    animation: none;
+  }
+}
