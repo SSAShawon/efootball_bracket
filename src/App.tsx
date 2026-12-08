@@ -112,8 +112,13 @@ export default function App() {
         >
           <div className="flex flex-1 items-center gap-2.5">
             <SparkMark />
-            <span className="whitespace-nowrap font-stretch-expanded text-[clamp(13px,0.9vw,16px)] font-extrabold uppercase leading-none tracking-[0.14em]">
-              Spark <span className="text-spark">Tech</span>
+            <span className="flex items-center gap-2 whitespace-nowrap font-stretch-expanded text-[clamp(13px,0.9vw,16px)] font-extrabold uppercase leading-none tracking-[0.14em]">
+              <span>
+                Tech <span className="text-spark">Spark</span>
+              </span>
+              <span className="rounded border border-spark/45 bg-spark/15 px-1.5 py-0.5 font-stretch-condensed text-[0.72em] font-bold tracking-[0.12em] text-spark">
+                Season 2
+              </span>
             </span>
           </div>
 

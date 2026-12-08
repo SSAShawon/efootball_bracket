@@ -108,7 +108,7 @@ export function WinnersOverlay({ state, resolved, onClose }: WinnersOverlayProps
         className="relative z-10 flex w-full max-w-4xl flex-col items-center text-center"
       >
         <p className="font-stretch-expanded text-[clamp(11px,1vw,14px)] font-bold uppercase tracking-[0.28em] text-spark">
-          Spark Tech · eFootball Tournament
+          Tech Spark Season 2 · eFootball Tournament
         </p>
 
         {/* 1st Place — Champion */}
